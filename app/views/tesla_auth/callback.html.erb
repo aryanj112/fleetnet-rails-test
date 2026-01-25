@@ -1,0 +1,7 @@
+<h1> CALLBACK PAGE TO SEE THE CALLBACK INFORMATION </h1>
+<% if @error.present? %>
+  <p><strong>Error:</strong> <%= @error %></p>
+<% else %>
+  <p><strong>Code:</strong> <%= @code %></p>
+  <p><strong>State:</strong> <%= @state %></p>
+<% end %>
