@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
   root "home#index" 
-  get "auth/tesla/callback", to: "tesla_auth#callback"
+  get "auth/callback", to: "tesla_auth#callback"
   get "auth/tesla", to: "tesla_auth#start"
 
   # ARYANS COMMENTS: this is the basic routing to do with controllers in ruby

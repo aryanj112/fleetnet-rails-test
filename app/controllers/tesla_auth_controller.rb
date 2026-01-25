@@ -1,10 +1,10 @@
 require "securerandom"
 
-class TeslaAuthStart < ApplicationController
+class TeslaAuthController < ApplicationController
 
     def start
-        state = SecureRandom.hex(16)
-        session[:tesla_oauth_state] = state
+        state = SecureRandom.hex(16) # ?
+        session[:tesla_oauth_state] = state # ?
         params = {
             response_type: "code",
             client_id: ENV.fetch("TESLA_CLIENT_ID"),
@@ -14,11 +14,31 @@ class TeslaAuthStart < ApplicationController
         }
         authorize_url = "#{ENV.fetch("TESLA_AUTHORIZE_URL")}?#{params.to_query}"
         redirect_to authorize_url, allow_other_host: true
+        # basically goes to the tesla auth and then sees if you want to allow it to use the vehicle data
     end
 
     def callback
-        @code  = params[:code]
-        @state = params[:state]
-        @error = params[:error]
+        # .present checks if its not nil and not blank
+        if params[:error].present?
+            render plain: "The error we got from Tesla is #{params[:error]}", status: 400
+            return
+        end
+        if params[:state] != session[:tesla_oauth_state]
+            render plain: "Invalid state.\nreturned_state=#{params[:state].inspect}\nsession_state=#{session[:tesla_oauth_state].inspect}", status: 403
+            return
+        end
+        # faraday is an http client package for ruby that allows you to make abstracted ruby http requests
+        # the token request is the 3rd party token request we are doing from tesla
+        token_request = Faraday.post(ENV.fetch("TESLA_TOKEN_URL")) do |req| 
+            req.headers["Content-Type"] = "application/x-www-form-urlencoded"
+            req.body = {
+                grant_type: "authorization_code",
+                client_id: ENV.fetch("TESLA_CLIENT_ID"),
+                client_secret: ENV.fetch("TESLA_CLIENT_SECRET"),
+                code: params[:code],
+                redirect_uri: ENV.fetch("TESLA_REDIRECT_URI")
+            }.to_query
+        end
+        render plain: "3rd party token we got from tesla #{token_request.body}"
     end
 end
