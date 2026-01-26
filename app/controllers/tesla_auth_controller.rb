@@ -41,16 +41,24 @@ class TeslaAuthController < ApplicationController
             }.to_query
         end
 
-
+        
         parsed_token_request = JSON.parse(token_request.body)
         access_token = parsed_token_request["access_token"]
 
         # render plain: "3rd party token we got from tesla #{access_token}"
-
+        
+        # save token in the session so other routes can use later
+        session[:tesla_access_token] = access_token
+        
         output = Faraday.get("https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/vehicles") do |req|
             req.headers["Authorization"] = "Bearer #{access_token}"
             req.headers["Accept"] = "application/json"            
         end
+
+        # save vehicle id in the session
+        vehicles_json = JSON.parse(output.body)
+        first_vehicle = vehicles_json["response"].first
+        session[:tesla_vehicle_id] = first_vehicle["id"]
 
         @basic_vehicle_info = output.body
     end

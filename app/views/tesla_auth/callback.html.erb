@@ -6,3 +6,13 @@
 <% else %>
   <p><strong>Basic vehicle info:</strong> <%= @basic_vehicle_info %></p>
 <% end %>
+
+<%= button_to "Open Trunk",
+      "/functions/actuate_truck",
+      method: :post,
+      form: { data: { turbo: false } } %>
+
+<%= button_to "Service Data",
+      "/functions/service_data",
+      method: :get,
+      form: { data: { turbo: false } } %>
