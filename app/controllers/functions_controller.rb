@@ -107,9 +107,12 @@ class FunctionsController < ApplicationController
         locked = vehicle_state["locked"]
         sentry_mode = vehicle_state["sentry_mode"]
 
-        latitude = drive_state["latitude"]
-        longitude = drive_state["longitude"]
-        
+        # latitude = drive_state["latitude"]
+        # longitude = drive_state["longitude"]
+
+        latitude = 3
+        longitude = 3
+
         session[:battery_percent] = battery_percent
         session[:rated_range_mi] = rated_range_mi
         session[:est_range_mi] = est_range_mi
@@ -123,5 +126,7 @@ class FunctionsController < ApplicationController
         session[:sentry_mode] = sentry_mode
         session[:latitude] = latitude
         session[:longitude] = longitude
+
+        redirect_to "/dashboard"
     end
 end

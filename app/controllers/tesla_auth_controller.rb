@@ -66,6 +66,7 @@ class TeslaAuthController < ApplicationController
         session[:tesla_vehicle_access_type] = vehicle["access_type"]
 
         @vehicle = vehicle
+        redirect_to "/dashboard"
     end
 
     def register_partner
@@ -82,18 +83,7 @@ class TeslaAuthController < ApplicationController
         end
     end
 
-    def vehicle_data
-        tesla_access_token = session[:tesla_access_token]
-        vehicle_id = session[:tesla_vehicle_id]
-
-        url = "https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/vehicles/#{vehicle_id}/vehicle_data"
-
-        response = Faraday.get(url) do |req|
-            req.headers["Authorization"] = "Bearer #{tesla_access_token}"
-            req.headers["Accept"] = "application/json"
-        end
-
-        parsed = JSON.parse(response.body)
-        render plain: JSON.pretty_generate(parsed)
+    def dashboard
+        render :callback
     end
 end
