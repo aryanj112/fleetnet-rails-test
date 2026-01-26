@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   post "functions/actuate_truck", to: "functions#actuate_truck"
   get "functions/service_data", to: "functions#service_data"
   get "functions/products", to: "functions#products"
+  get "functions/energy_history", to: "functions#energy_history"
   # ARYANS COMMENTS: this is the basic routing to do with controllers in ruby
   # THE TESLA CALLBACK TAKES THE URL AND THEN REDIRECTS TO Tesla_auth and specifically the call back functions
 

@@ -52,20 +52,24 @@ class TeslaAuthController < ApplicationController
         
         output = Faraday.get("https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/vehicles") do |req|
             req.headers["Authorization"] = "Bearer #{access_token}"
-            req.headers["Accept"] = "application/json"            
+            req.headers["Accept"] = "application/json"
         end
 
-        # save vehicle id in the session
         vehicles_json = JSON.parse(output.body)
-        first_vehicle = vehicles_json["response"].first
-        session[:tesla_vehicle_id] = first_vehicle["id"]
+        vehicle = vehicles_json["response"][0]
 
-        @basic_vehicle_info = output.body
+        # save important vehicle data
+        session[:tesla_vehicle_id] = vehicle["id"]
+        session[:tesla_vehicle_vin] = vehicle["vin"]
+        session[:tesla_vehicle_display_name] = vehicle["display_name"]
+        session[:tesla_vehicle_state] = vehicle["state"]
+        session[:tesla_vehicle_access_type] = vehicle["access_type"]
+
+        @vehicle = vehicle
     end
 
     def register_partner
         partner_token = params[:partner_token]
-
         response = Faraday.post(
             "https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/partner_accounts"
         ) do |req|
