@@ -73,4 +73,55 @@ class FunctionsController < ApplicationController
         parsed = JSON.parse(response.body)
         render plain: JSON.pretty_generate(parsed)
     end
+
+    def vehicle_data
+        tesla_access_token = session[:tesla_access_token]
+        vehicle_id = session[:tesla_vehicle_id]
+
+        url = "https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/vehicles/#{vehicle_id}/vehicle_data"
+
+        response = Faraday.get(url) do |req|
+            req.headers["Authorization"] = "Bearer #{tesla_access_token}"
+            req.headers["Accept"] = "application/json"
+        end
+        
+        parsed = JSON.parse(response.body)
+        vehicle = parsed["response"]
+
+        charge_state = vehicle["charge_state"]
+        climate_state = vehicle["climate_state"]
+        vehicle_state = vehicle["vehicle_state"]
+        drive_state = vehicle["drive_state"]
+
+        battery_percent = charge_state["battery_level"]
+        rated_range_mi = charge_state["battery_range"]
+        est_range_mi = charge_state["est_battery_range"]
+        minutes_to_full = charge_state["minutes_to_full_charge"]
+        charging_state = charge_state["charging_state"]
+        charge_limit = charge_state["charge_limit_soc"]
+
+        inside_temp_c = climate_state["inside_temp"]
+        outside_temp_c = climate_state["outside_temp"]
+
+        odometer_mi = vehicle_state["odometer"]
+        locked = vehicle_state["locked"]
+        sentry_mode = vehicle_state["sentry_mode"]
+
+        latitude = drive_state["latitude"]
+        longitude = drive_state["longitude"]
+        
+        session[:battery_percent] = battery_percent
+        session[:rated_range_mi] = rated_range_mi
+        session[:est_range_mi] = est_range_mi
+        session[:minutes_to_full] = minutes_to_full
+        session[:charging_state] = charging_state
+        session[:charge_limit] = charge_limit
+        session[:inside_temp_c] = inside_temp_c
+        session[:outside_temp_c] = outside_temp_c
+        session[:odometer_mi] = odometer_mi
+        session[:locked] = locked
+        session[:sentry_mode] = sentry_mode
+        session[:latitude] = latitude
+        session[:longitude] = longitude
+    end
 end

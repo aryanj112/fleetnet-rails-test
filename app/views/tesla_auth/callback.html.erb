@@ -27,7 +27,6 @@
   <p><strong>Access Token:</strong> <span class="redacted"><%= session[:tesla_access_token] %></span></p>
 
 <% end %>
-
 <hr>
 
 <%= button_to "Open Trunk",
@@ -39,3 +38,34 @@
       "/functions/service_data",
       method: :get,
       form: { data: { turbo: false } } %>
+
+<%= button_to "Get Live Vehicle Data",
+      "/functions/vehicle_data",
+      method: :get,
+      form: { data: { turbo: false } } %>
+
+<h2>Live Vehicle Data (make sure you wake on app or via api before running this)</h2>
+
+<p><strong>Battery Percent:</strong> <%= session[:battery_percent] %>%</p>
+<p><strong>Rated Range:</strong> <%= session[:rated_range_mi] %> mi</p>
+<p><strong>Estimated Range:</strong> <%= session[:est_range_mi] %> mi</p>
+<p><strong>Minutes to Full Charge:</strong> <%= session[:minutes_to_full] %></p>
+<p><strong>Charging State:</strong> <%= session[:charging_state] %></p>
+<p><strong>Charge Limit:</strong> <%= session[:charge_limit] %>%</p>
+
+<p><strong>Inside Temp:</strong> <%= session[:inside_temp_c] %> °C</p>
+<p><strong>Outside Temp:</strong> <%= session[:outside_temp_c] %> °C</p>
+
+<p><strong>Odometer:</strong> <%= session[:odometer_mi] %> mi</p>
+<p><strong>Locked:</strong> <%= session[:locked] %></p>
+<p><strong>Sentry Mode:</strong> <%= session[:sentry_mode] %></p>
+
+<h3>Live Location (hover to reveal)</h3>
+
+<p><strong>Latitude:</strong>
+  <span class="redacted"><%= session[:latitude] %></span>
+</p>
+
+<p><strong>Longitude:</strong>
+  <span class="redacted"><%= session[:longitude] %></span>
+</p>
