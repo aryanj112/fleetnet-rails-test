@@ -10,5 +10,5 @@ This video shows:
 - Displaying battery, range, and location
 - Calling Fleet API endpoints
 
-🎥 Demo video:  
+🎥 Demo video: (click on the link)
 https://github.com/aryanj112/fleetnet-rails-test/issues/3
