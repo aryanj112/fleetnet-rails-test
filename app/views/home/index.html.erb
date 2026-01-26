@@ -1,5 +1,158 @@
-<h1>Home#index</h1>
-<p>Find me in app/views/home/index.html.erb</p>
-<p><%= @message %></p>
-<p> Welcome to my project. In this I will be using the FleetNet API to visualize data</p>
+<h1>My FleetNet API Project!!!</h1>
 
+<p>
+  This project is something I made because I wanted to learn about how the FleetNet API works.
+</p>
+
+<p>
+  Steps I made this project in and what I learned:
+</p>
+
+<p>
+  1.) Tesla gives you both a TESLA_CLIENT_ID & TESLA_CLIENT_SECRET. This is used to verify that my app is registered with Tesla.  
+  <br><br>
+
+  2.) I then made a "cryptographic keypair." Basically, this is two keys that are both "identical," and Tesla can use them  
+  to verify that my app is mine.  
+  <br>
+  a.) I then hosted the public keypair on my ngrok URL at the endpoint:  
+  /.well-known/appspecific/com.tesla.3p.public-key.pem  
+  <br><br>
+
+  3.) The next step was using my own car as a data point, and to do that I had to get a 3rd-party token.  
+  <br>
+  a.) I then created the /auth/tesla endpoint and also the /auth/callback endpoint for my app to return to.  
+  <br>
+  b.) Once it called back to /auth/callback, Tesla was able to give me a code, which is a temporary receipt.  
+  <br>
+  c.) I used the receipt, my clint id, and client secret to get a 3rd-party token by doing a POST to /oauth2/v3/token.  
+  <br><br>
+
+  4.) I then registered my app to the FleetNet API using my partner token.  
+  <br>
+  a.) I made the partner token with my private key, and because Tesla has my public key, they were able to verify it.  
+  <br><br>
+
+  Notes of things I learned:  
+  <br>
+  1.) JWT is a JSON Web Token. Basically, it is just JSON that is cryptographically signed.
+</p>
+
+<h1>Functionality</h1>
+<%= link_to "Authorize and start using the app", "/auth/tesla" %>
+
+<h1>API Flowchart</h1>
+
+<p style="color:#333; max-width: 900px;">
+  This shows what each step needs
+</p>
+
+<style>
+  .flow { display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
+  .box {
+    border: 2px solid #111;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #fff;
+  }
+  .title { font-weight: 700; margin-bottom: 6px; }
+  .needs { margin: 0; padding-left: 18px; }
+  .arrow { font-size: 22px; line-height: 1; margin-left: 10px; }
+  code { background: #f3f3f3; padding: 2px 5px; border-radius: 6px; }
+</style>
+
+<div class="flow">
+  <div class="box">
+    <div class="title">1) Tesla app registration | Tesla gives you</div>
+    <ul class="needs">
+      <li><b>TESLA_CLIENT_ID</b></li>
+      <li><b>TESLA_CLIENT_SECRET</b></li>
+      <li><b>Allowed redirect URI</b> (ex: <code>https://[my-ngrok]/auth/callback</code>)</li>
+    </ul>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="box">
+    <div class="title">2) Generate keys | You create</div>
+    <ul class="needs">
+      <li><b>Private key</b> (keep secret)</li>
+      <li><b>Public key</b> (safe to share)</li>
+    </ul>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="box">
+    <div class="title">3) Host public key | Tesla fetches</div>
+    <ul class="needs">
+      <li>Serve:</li>
+      <li><code>/.well-known/appspecific/com.tesla.3p.public-key.pem</code></li>
+      <li>Uses: <b>public key</b></li>
+    </ul>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="box">
+    <div class="title">4) Start OAuth | Browser redirect</div>
+    <ul class="needs">
+      <li>Route: <code>/auth/tesla</code> → redirects to Tesla</li>
+      <li>Uses: <b>client_id</b>, <b>redirect_uri</b>, <b>scope</b>, <b>state</b></li>
+    </ul>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="box">
+    <div class="title">5) Tesla login + consent | User approves</div>
+    <ul class="needs">
+      <li>Tesla redirects back to: <code>/auth/callback</code></li>
+      <li>Returns: <b>code</b> (temporary receipt) + <b>state</b></li>
+    </ul>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="box">
+    <div class="title">6) Exchange code → 3rd-party token | Tesla returns token</div>
+    <ul class="needs">
+      <li>POST to: <code><%= ENV["TESLA_TOKEN_URL"] || "TESLA_TOKEN_URL" %></code></li>
+      <li>Send: <b>code</b> + <b>client_id</b> + <b>client_secret</b> + <b>redirect_uri</b></li>
+      <li>Get: <b>3rd-party access_token</b> (+ expires_in, maybe refresh_token)</li>
+    </ul>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="box">
+    <div class="title">7) Create partner token (JWT) | You sign it</div>
+    <ul class="needs">
+      <li>Build JWT payload: <b>iss</b>, <b>sub</b>, <b>aud</b>, <b>iat</b>, <b>exp</b></li>
+      <li>Sign with: <b>private key</b> (RS256)</li>
+      <li>Result: <b>partner token</b> (JWT string)</li>
+    </ul>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="box">
+    <div class="title">8) Partner registration (NA) | Tesla approves app + domain</div>
+    <ul class="needs">
+      <li>POST: <code>https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/partner_accounts</code></li>
+      <li>Header: <code>Authorization: Bearer &lt;partner_token&gt;</code></li>
+      <li>Body: <b>domain</b> (hostname only, no https://)</li>
+    </ul>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="box">
+    <div class="title">9) Call Fleet API | Real vehicle data</div>
+    <ul class="needs">
+      <li>GET: <code>/api/1/vehicles</code> (and other endpoints)</li>
+      <li>Header: <code>Authorization: Bearer &lt;3rd-party access_token&gt;</code></li>
+      <li>Requires: partner registration + correct scopes</li>
+    </ul>
+  </div>
+</div>

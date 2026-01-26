@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   root "home#index" 
   get "auth/callback", to: "tesla_auth#callback"
   get "auth/tesla", to: "tesla_auth#start"
-
+  post "auth/tesla/register_partner", to: "tesla_auth#register_partner"
   # ARYANS COMMENTS: this is the basic routing to do with controllers in ruby
   # THE TESLA CALLBACK TAKES THE URL AND THEN REDIRECTS TO Tesla_auth and specifically the call back functions
 

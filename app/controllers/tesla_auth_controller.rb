@@ -1,7 +1,8 @@
 require "securerandom"
+require "json"
 
 class TeslaAuthController < ApplicationController
-
+    skip_before_action :verify_authenticity_token, only: [:register_partner]
     def start
         state = SecureRandom.hex(16) # ?
         session[:tesla_oauth_state] = state # ?
@@ -24,7 +25,7 @@ class TeslaAuthController < ApplicationController
             return
         end
         if params[:state] != session[:tesla_oauth_state]
-            render plain: "Invalid state.\nreturned_state=#{params[:state].inspect}\nsession_state=#{session[:tesla_oauth_state].inspect}", status: 403
+            render plain: "Invalid state", status: 403
             return
         end
         # faraday is an http client package for ruby that allows you to make abstracted ruby http requests
@@ -39,6 +40,33 @@ class TeslaAuthController < ApplicationController
                 redirect_uri: ENV.fetch("TESLA_REDIRECT_URI")
             }.to_query
         end
-        render plain: "3rd party token we got from tesla #{token_request.body}"
+
+
+        parsed_token_request = JSON.parse(token_request.body)
+        access_token = parsed_token_request["access_token"]
+
+        # render plain: "3rd party token we got from tesla #{access_token}"
+
+        output = Faraday.get("https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/vehicles") do |req|
+            req.headers["Authorization"] = "Bearer #{access_token}"
+            req.headers["Accept"] = "application/json"            
+        end
+
+        @basic_vehicle_info = output.body
+    end
+
+    def register_partner
+        partner_token = params[:partner_token]
+
+        response = Faraday.post(
+            "https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/partner_accounts"
+        ) do |req|
+            req.headers["Authorization"] = "Bearer #{partner_token}"
+            req.headers["Content-Type"]  = "application/json"
+
+            req.body = {
+            domain: ENV.fetch("TESLA_DOMAIN")
+            }.to_json
+        end
     end
 end
